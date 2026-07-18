@@ -20,9 +20,16 @@ function ctxOf(req) {
 }
 
 // POST /api/admin/activities/:slug/uploads/init
-// body: { kind: "cover"|"gallery"|"document", name, mimeType }
+// body: { kind: "cover"|"gallery"|"document", name, mimeType, customFolder? }
+//
+// customFolder is optional and manual: when the admin types one in on the
+// Create/Edit Activity screen, it is created *inside* the activity folder
+// and *before* the type-based subfolder, e.g.
+//   ODOC - <title>/<customFolder>/{Photos,Videos,Audio,Documents}/file
+// It only applies to kind "gallery" and "document" — the cover image always
+// goes straight into its normal typed subfolder.
 const initUpload = asyncHandler(async (req, res) => {
-  const { name, mimeType } = req.body || {};
+  const { kind, name, mimeType, customFolder } = req.body || {};
   if (!name || !mimeType) throw ApiError.badRequest("name and mimeType are required");
 
   const activity = await activityRepository.findBySlug(req.params.slug);
@@ -34,8 +41,12 @@ const initUpload = asyncHandler(async (req, res) => {
   }
 
   // Route the file into its typed subfolder (Photos/Videos/Audio/Documents)
-  // inside the activity folder, based on its MIME type.
-  const targetFolderId = await driveService.ensureCategoryFolder(activity.driveFolderId, mimeType);
+  // inside the activity folder, based on its MIME type — optionally nested
+  // under a manually-named custom folder first.
+  const applyCustomFolder = customFolder && (kind === "gallery" || kind === "document");
+  const targetFolderId = applyCustomFolder
+    ? await driveService.resolveUploadFolder(activity.driveFolderId, mimeType, customFolder)
+    : await driveService.ensureCategoryFolder(activity.driveFolderId, mimeType);
 
   // The browser origin that will PUT the bytes must be declared so Google
   // returns a CORS-enabled session URL.
@@ -51,17 +62,17 @@ const initUpload = asyncHandler(async (req, res) => {
 });
 
 // POST /api/admin/activities/:slug/uploads/complete
-// body: { kind, driveId }
+// body: { kind, driveId, customFolder? }
 const completeUpload = asyncHandler(async (req, res) => {
-  const { kind, driveId } = req.body || {};
+  const { kind, driveId, customFolder } = req.body || {};
   if (!driveId) throw ApiError.badRequest("driveId is required");
   const ctx = ctxOf(req);
 
   if (kind === "gallery") {
-    return ok(res, await galleryService.attachUploaded(req.params.slug, driveId, ctx));
+    return ok(res, await galleryService.attachUploaded(req.params.slug, driveId, ctx, customFolder));
   }
   if (kind === "document") {
-    return ok(res, await documentService.attachUploaded(req.params.slug, driveId, ctx));
+    return ok(res, await documentService.attachUploaded(req.params.slug, driveId, ctx, customFolder));
   }
   if (kind === "cover") {
     const activity = await activityRepository.findBySlug(req.params.slug);

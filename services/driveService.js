@@ -73,11 +73,54 @@ async function ensureFolder(name, parentId = env.GOOGLE_DRIVE_ROOT_FOLDER_ID) {
 }
 
 // Resolve (creating on first use) the typed subfolder for a file inside the
-// given activity folder. ensureFolder de-dupes by name+parent, so repeated
-// uploads of the same type reuse the same subfolder.
-async function ensureCategoryFolder(activityFolderId, mimeType) {
+// given base folder (an activity folder, or a custom folder inside it).
+// ensureFolder de-dupes by name+parent, so repeated uploads of the same
+// type reuse the same subfolder.
+async function ensureCategoryFolder(baseFolderId, mimeType) {
   const category = categoryForMime(mimeType);
-  return ensureFolder(category, activityFolderId);
+  return ensureFolder(category, baseFolderId);
+}
+
+// A folder name/path segment is rejected if, once trimmed, it is empty,
+// is "." or "..", or contains characters that don't make sense in a Drive
+// folder name. Kept permissive (letters, numbers, spaces, and common
+// punctuation) since this is admin-authored, human-facing text.
+const INVALID_SEGMENT = /^\.\.?$/;
+function sanitizeSegment(raw) {
+  const seg = String(raw || "").trim().replace(/[<>:"|?*\u0000-\u001f]/g, "");
+  if (!seg || INVALID_SEGMENT.test(seg)) return null;
+  return seg.slice(0, 100);
+}
+
+// Optional, manual "custom folder" feature: an admin can type a folder
+// name (or a "Parent/Child" path) that is created *inside* the activity
+// folder and *before* the type-based subfolder, e.g.:
+//   ODOC - <title>/<custom folder>/<Photos|Videos|Audio|Documents>/file
+// Splitting on "/" lets one field express nested folders. Returns the
+// activity folder unchanged if no custom folder is given, so existing
+// behavior (ODOC - <title>/Photos/...) is untouched by default.
+const MAX_CUSTOM_FOLDER_DEPTH = 5;
+async function ensureNestedFolder(pathString, parentId) {
+  const segments = String(pathString || "")
+    .split("/")
+    .map(sanitizeSegment)
+    .filter(Boolean)
+    .slice(0, MAX_CUSTOM_FOLDER_DEPTH);
+
+  let currentParent = parentId;
+  for (const segment of segments) {
+    currentParent = await ensureFolder(segment, currentParent);
+  }
+  return currentParent;
+}
+
+// Compose the final destination folder for an upload: activity folder ->
+// (optional, manual) custom folder -> type-based subfolder.
+async function resolveUploadFolder(activityFolderId, mimeType, customFolder) {
+  const baseFolderId = customFolder
+    ? await ensureNestedFolder(customFolder, activityFolderId)
+    : activityFolderId;
+  return ensureCategoryFolder(baseFolderId, mimeType);
 }
 
 // Share "anyone with link" + return the normalized file descriptor.
@@ -205,6 +248,8 @@ module.exports = {
   ensureFolder,
   categoryForMime,
   ensureCategoryFolder,
+  ensureNestedFolder,
+  resolveUploadFolder,
   uploadBuffer,
   finalizeFile,
   createResumableSession,

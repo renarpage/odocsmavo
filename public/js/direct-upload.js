@@ -71,16 +71,51 @@
     return m ? decodeURIComponent(m[1]) : null;
   }
 
+  // Gathers every file to upload, tagged with its kind and (if applicable)
+  // which admin-named custom folder it belongs in.
+  //
+  // Two mutually-exclusive sources, mirroring custom-folder-upload.js:
+  //  - "custom folders" mode (#useCustomFolders checked): one or more named
+  //    folder blocks, each with its own gallery/document dropzone. Every
+  //    file is tagged with that block's folder name.
+  //  - default mode (off, the common case): the original single Gallery +
+  //    Documents dropzones, no custom folder — exactly today's behavior.
+  // The cover image is never associated with a custom folder either way.
+  function filesFromInput(input, kind, customFolder) {
+    var out = [];
+    if (input && input.files) {
+      Array.prototype.forEach.call(input.files, function (file) {
+        out.push({ kind: kind, file: file, customFolder: customFolder || "" });
+      });
+    }
+    return out;
+  }
+
   function collectFiles() {
     var out = [];
-    Object.keys(FILE_KINDS).forEach(function (inputName) {
-      var input = form.querySelector('input[type=file][name="' + inputName + '"]');
-      if (input && input.files) {
-        Array.prototype.forEach.call(input.files, function (file) {
-          out.push({ kind: FILE_KINDS[inputName], file: file });
+
+    var coverInput = form.querySelector('input[type=file][name="cover"]');
+    out = out.concat(filesFromInput(coverInput, FILE_KINDS.cover, ""));
+
+    var foldersToggle = document.getElementById("useCustomFolders");
+    var usingFolders = !!(foldersToggle && foldersToggle.checked);
+
+    if (usingFolders) {
+      var blocks = document.querySelectorAll("#folderBlocksList [data-folder-block]");
+      Array.prototype.forEach.call(blocks, function (block) {
+        var folderName = block.getAttribute("data-folder-name") || "";
+        ["gallery", "documents"].forEach(function (inputName) {
+          var input = block.querySelector('[data-upload="' + inputName + '"] input[type=file]');
+          out = out.concat(filesFromInput(input, FILE_KINDS[inputName], folderName));
         });
-      }
-    });
+      });
+    } else {
+      ["gallery", "documents"].forEach(function (inputName) {
+        var input = form.querySelector('#defaultUploadSections input[type=file][name="' + inputName + '"]');
+        out = out.concat(filesFromInput(input, FILE_KINDS[inputName], ""));
+      });
+    }
+
     return out;
   }
 
@@ -258,6 +293,7 @@
             kind: item.kind,
             name: item.file.name,
             mimeType: item.file.type || "application/octet-stream",
+            customFolder: item.customFolder || undefined,
           });
           if (!init.ok || !init.json.data || !init.json.data.sessionUrl) {
             throw new Error("Could not start upload for " + item.file.name);
@@ -270,6 +306,7 @@
           await postJson("/api/admin/activities/" + encodeURIComponent(slug) + "/uploads/complete", {
             kind: item.kind,
             driveId: driveFile.id,
+            customFolder: item.customFolder || undefined,
           });
         }
 

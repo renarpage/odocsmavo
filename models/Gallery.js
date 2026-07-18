@@ -9,6 +9,10 @@ const gallerySchema = new mongoose.Schema(
     mime: { type: String, default: "image/jpeg" },
     bytes: { type: Number, default: 0 },
     originalName: { type: String, default: "" },
+    // Optional, manual custom folder path (e.g. "Sesi 1/Dokumentasi") the
+    // admin typed in before the type-based subfolder. Empty for the default
+    // ODOC - <title>/Photos layout.
+    folderPath: { type: String, default: "" },
     order: { type: Number, default: 0 },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   },

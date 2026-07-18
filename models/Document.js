@@ -10,6 +10,10 @@ const documentSchema = new mongoose.Schema(
     type: { type: String, default: "pdf" },
     bytes: { type: Number, default: 0 },
     size: { type: String, default: "" },
+    // Optional, manual custom folder path (e.g. "Sesi 1/Dokumentasi") the
+    // admin typed in before the type-based subfolder. Empty for the default
+    // ODOC - <title>/Documents layout.
+    folderPath: { type: String, default: "" },
     downloads: { type: Number, default: 0 },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   },

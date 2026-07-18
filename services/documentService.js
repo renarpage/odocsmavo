@@ -64,7 +64,10 @@ async function uploadForActivity(slug, files, ctx = {}) {
 }
 
 // Attach a document the browser already uploaded straight to Drive.
-async function attachUploaded(slug, driveId, ctx = {}) {
+// customFolder (optional) is the manual custom-folder path the admin typed
+// in on the upload form; stored as-is for display (Drive placement already
+// happened at /uploads/init time).
+async function attachUploaded(slug, driveId, ctx = {}, customFolder = "") {
   const activity = await activityRepository.findBySlug(slug);
   if (!activity) throw ApiError.notFound("Activity not found");
   const uploaded = await driveService.finalizeFile(driveId);
@@ -79,6 +82,7 @@ async function attachUploaded(slug, driveId, ctx = {}) {
     type,
     bytes: uploaded.bytes,
     size: sizeLabel,
+    folderPath: customFolder || "",
     uploadedBy: ctx.userId || null,
   });
   activity.documents.push({ name: uploaded.name, size: sizeLabel, type, driveId: uploaded.id, url: uploaded.url });

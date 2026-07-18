@@ -1,0 +1,131 @@
+  #activityWizard .member-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--odoc-primary);
+    color: #fff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 3px 3px 8px rgba(46, 82, 228, .3), -3px -3px 8px rgba(255, 255, 255, .9);
+  }
+
+  #activityWizard .committee-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--odoc-bg);
+    border-radius: var(--radius-md);
+    box-shadow: inset 2px 2px 6px rgba(178, 184, 192, .45), inset -2px -2px 6px rgba(255, 255, 255, .7);
+  }
+
+  #activityWizard .file-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: var(--odoc-bg);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 4px rgba(178, 184, 192, .4), inset -1px -1px 4px rgba(255, 255, 255, .7);
+  }
+
+  #activityWizard .upload-drop {
+    border: 2px dashed var(--odoc-border);
+    border-radius: var(--radius-md);
+    padding: 26px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease;
+    background: var(--odoc-bg);
+  }
+
+  #activityWizard .upload-drop i {
+    font-size: 1.6rem;
+    color: var(--odoc-primary);
+  }
+
+  #activityWizard .icon-btn {
+    border: none;
+    background: var(--odoc-bg);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 6px rgba(159, 168, 182, .42), -2px -2px 6px rgba(247, 248, 250, .68);
+    transition: all .2s ease;
+    flex-shrink: 0;
+  }
+
+  #activityWizard .icon-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  #activityWizard .member-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--odoc-primary);
+    color: #fff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 3px 3px 8px rgba(46, 82, 228, .3), -3px -3px 8px rgba(255, 255, 255, .9);
+  }
+
+  #activityWizard .committee-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--odoc-bg);
+    border-radius: var(--radius-md);
+    box-shadow: inset 2px 2px 6px rgba(178, 184, 192, .45), inset -2px -2px 6px rgba(255, 255, 255, .7);
+  }
+
+  #activityWizard .file-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: var(--odoc-bg);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 4px rgba(178, 184, 192, .4), inset -1px -1px 4px rgba(255, 255, 255, .7);
+  }
+
+  #activityWizard .upload-drop {
+    border: 2px dashed var(--odoc-border);
+    border-radius: var(--radius-md);
+    padding: 26px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease;
+    background: var(--odoc-bg);
+  }
+
+  #activityWizard .upload-drop i {
+    font-size: 1.6rem;
+    color: var(--odoc-primary);
+  }
+
+  #activityWizard .icon-btn {
+    border: none;
+    background: var(--odoc-bg);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 6px rgba(159, 168, 182, .42), -2px -2px 6px rgba(247, 248, 250, .68);
+    transition: all .2s ease;
+    flex-shrink: 0;
+  }
+
+  #activityWizard .icon-btn:hover {
+    transform: translateY(-1px);
+  }

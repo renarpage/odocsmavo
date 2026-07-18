@@ -106,35 +106,89 @@
         <button type="button" class="icon-btn text-danger" data-clear-cover title="Remove cover" style="width:34px;height:34px;"><i class="bi bi-x-lg"></i></button>
       </div>
 
-      <label class="form-label-odoc">Gallery (images / video)</label>
-      <div class="upload-drop mb-2" data-upload="gallery">
-        <input type="file" name="gallery" accept="image/*,video/*" multiple hidden>
-        <i class="bi bi-images d-block mb-2"></i>
-        <div class="fw-semibold text-dark">Drag &amp; drop images or <span class="text-primary">browse</span></div>
-        <div class="tiny">Appears in the public Media Archive</div>
-      </div>
-      <% if (isEdit && activity.gallery.length) { %>
-        <div class="tiny text-muted mb-1">Already saved (<%= activity.gallery.length %>)</div>
-        <% activity.gallery.forEach(function(g){ %>
-          <div class="file-progress-row"><i class="bi bi-image text-primary"></i><div class="flex-grow-1"><div class="small fw-semibold text-truncate"><%= g %></div></div><span class="tiny text-muted">saved</span></div>
-        <% }); %>
-      <% } %>
-      <div data-chips="gallery" class="mb-4"></div>
+      <label class="form-label-odoc">Gallery &amp; Documents</label>
 
-      <label class="form-label-odoc">Documents</label>
-      <div class="upload-drop mb-2" data-upload="documents">
-        <input type="file" name="documents" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" multiple hidden>
-        <i class="bi bi-file-earmark-arrow-up d-block mb-2"></i>
-        <div class="fw-semibold text-dark">Drag &amp; drop documents or <span class="text-primary">browse</span></div>
-        <div class="tiny">PDF, DOCX, XLSX, PPTX, ZIP</div>
+      <div class="custom-folder-toggle mb-3 p-3 d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <div class="fw-semibold small">Organize into folders first? <span class="text-muted fw-normal">(optional)</span></div>
+          <div class="tiny text-muted">
+            Create one or more folders first (e.g. <strong>Basket</strong>, <strong>E-Sport</strong>, <strong>Futsal</strong>),
+            then upload gallery/documents into each. Drive will look like
+            <code>ODOC - &lt;title&gt;/&lt;folder&gt;/Photos|Documents/...</code>. Leave this off to upload
+            straight into the default layout, like before.
+          </div>
+        </div>
+        <div class="form-check form-switch flex-shrink-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="useCustomFolders" style="width:2.5em;height:1.4em;">
+        </div>
       </div>
-      <% if (isEdit && activity.documents.length) { %>
-        <div class="tiny text-muted mb-1">Already saved (<%= activity.documents.length %>)</div>
-        <% activity.documents.forEach(function(d){ %>
-          <div class="file-progress-row"><i class="bi bi-file-earmark-text text-danger"></i><div class="flex-grow-1"><div class="small fw-semibold"><%= d.name %></div></div><span class="tiny text-muted"><%= d.size %></span></div>
-        <% }); %>
-      <% } %>
-      <div data-chips="documents"></div>
+
+      <!-- Custom-folder mode: hidden unless the switch above is on. -->
+      <div id="customFoldersPanel" style="display:none;">
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-8 col-md-9">
+            <input type="text" id="newFolderNameInput" class="form-control form-control-odoc" placeholder="Folder name, e.g. Basket">
+          </div>
+          <div class="col-4 col-md-3">
+            <button type="button" id="addFolderBtn" class="btn btn-primary w-100 rounded-3"><i class="bi bi-plus-lg me-1"></i>Add</button>
+          </div>
+        </div>
+        <div id="folderBlocksList" class="d-flex flex-column gap-3 mb-2"></div>
+        <div class="tiny text-muted mb-4" id="foldersEmptyMsg">No folders added yet — add one above, then upload into it below.</div>
+      </div>
+
+      <!-- Template cloned per folder the admin adds. Not rendered on its own. -->
+      <template id="folderBlockTemplate">
+        <div class="folder-upload-block" data-folder-block>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="fw-semibold small text-primary"><i class="bi bi-folder2 me-1"></i><span data-folder-label></span></div>
+            <button type="button" class="icon-btn text-danger" data-remove-folder-block title="Remove folder" style="width:30px;height:30px;"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="upload-drop mb-2" data-upload="gallery">
+            <input type="file" accept="image/*,video/*" multiple hidden>
+            <i class="bi bi-images d-block mb-1"></i>
+            <div class="fw-semibold text-dark small">Drop images/video here</div>
+          </div>
+          <div class="upload-drop" data-upload="documents">
+            <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" multiple hidden>
+            <i class="bi bi-file-earmark-arrow-up d-block mb-1"></i>
+            <div class="fw-semibold text-dark small">Drop documents here</div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Default (no-folder) mode: the original single Gallery + Documents dropzones. -->
+      <div id="defaultUploadSections">
+        <label class="form-label-odoc">Gallery (images / video)</label>
+        <div class="upload-drop mb-2" data-upload="gallery">
+          <input type="file" name="gallery" accept="image/*,video/*" multiple hidden>
+          <i class="bi bi-images d-block mb-2"></i>
+          <div class="fw-semibold text-dark">Drag &amp; drop images or <span class="text-primary">browse</span></div>
+          <div class="tiny">Appears in the public Media Archive</div>
+        </div>
+        <% if (isEdit && activity.gallery.length) { %>
+          <div class="tiny text-muted mb-1">Already saved (<%= activity.gallery.length %>)</div>
+          <% activity.gallery.forEach(function(g){ %>
+            <div class="file-progress-row"><i class="bi bi-image text-primary"></i><div class="flex-grow-1"><div class="small fw-semibold text-truncate"><%= g %></div></div><span class="tiny text-muted">saved</span></div>
+          <% }); %>
+        <% } %>
+        <div data-chips="gallery" class="mb-4"></div>
+
+        <label class="form-label-odoc">Documents</label>
+        <div class="upload-drop mb-2" data-upload="documents">
+          <input type="file" name="documents" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" multiple hidden>
+          <i class="bi bi-file-earmark-arrow-up d-block mb-2"></i>
+          <div class="fw-semibold text-dark">Drag &amp; drop documents or <span class="text-primary">browse</span></div>
+          <div class="tiny">PDF, DOCX, XLSX, PPTX, ZIP</div>
+        </div>
+        <% if (isEdit && activity.documents.length) { %>
+          <div class="tiny text-muted mb-1">Already saved (<%= activity.documents.length %>)</div>
+          <% activity.documents.forEach(function(d){ %>
+            <div class="file-progress-row"><i class="bi bi-file-earmark-text text-danger"></i><div class="flex-grow-1"><div class="small fw-semibold"><%= d.name %></div></div><span class="tiny text-muted"><%= d.size %></span></div>
+          <% }); %>
+        <% } %>
+        <div data-chips="documents"></div>
+      </div>
     </div>
 
     <!-- STEP 3: COMMITTEE + MILESTONES -->
@@ -233,6 +287,15 @@
     background: var(--odoc-bg);
   }
   #activityWizard .upload-drop i { font-size: 1.6rem; color: var(--odoc-primary); }
+  #activityWizard .custom-folder-toggle {
+    background: var(--odoc-bg); border-radius: var(--radius-md);
+    box-shadow: inset 1px 1px 4px rgba(178,184,192,.4), inset -1px -1px 4px rgba(255,255,255,.7);
+  }
+  #activityWizard .folder-upload-block {
+    padding: 16px; background: #fff; border: 1px solid var(--odoc-border); border-radius: var(--radius-md);
+  }
+  #activityWizard .folder-upload-block .upload-drop { padding: 16px; }
+  #activityWizard .folder-upload-block .upload-drop i { font-size: 1.25rem; }
   #activityWizard .icon-btn {
     border: none; background: var(--odoc-bg); border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
